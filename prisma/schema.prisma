@@ -9,13 +9,86 @@ generator client {
 
 model User {
   id        String   @id @default(uuid())
-  name      String?
-  mobile    String   @unique
+  name      String
+  email     String   @unique
+   mobile   String   @unique
+  password  String
   role      Role
   createdAt DateTime @default(now())
+
+  documents Document[]
+
+  ownedCompanies    Company[] @relation("CompanyOwner")
+  assignedCompanies Company[] @relation("CACompanies")
+}
+
+model Company {
+  id     String  @id @default(uuid())
+  name   String
+  userId String
+  caId   String?
+
+  user User  @relation("CompanyOwner", fields: [userId], references: [id])
+  ca   User? @relation("CACompanies", fields: [caId], references: [id])
+
+  documents Document[]
+  entries   FinancialEntry[]
+  createdAt DateTime         @default(now())
+}
+
+model Document {
+  id         String         @id @default(uuid())
+  companyId  String
+  uploadedBy String
+  type       DocumentType
+  fileUrl    String
+  status     DocumentStatus @default(PENDING)
+  uploadedAt DateTime       @default(now())
+
+  company Company @relation(fields: [companyId], references: [id])
+  user    User    @relation(fields: [uploadedBy], references: [id])
+}
+
+model FinancialEntry {
+  id          String    @id @default(uuid())
+  companyId   String
+  description String
+  amount      Float
+  entryType   EntryType
+  category    Category?
+  date        DateTime  @default(now())
+
+  company Company @relation(fields: [companyId], references: [id])
 }
 
 enum Role {
-  CLIENT
+  COMPANY
   CA
+}
+
+enum DocumentType {
+  PURCHASE
+  SALES
+  GST
+  TDS
+  PF
+  ESIC
+  TALLY
+  ITR
+}
+
+enum DocumentStatus {
+  PENDING
+  REVIEWED
+  REJECTED
+}
+
+enum EntryType {
+  INCOME
+  EXPENSE
+}
+
+enum Category {
+  DIRECT
+  INDIRECT
 }

@@ -3,36 +3,27 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth.routes";
+import userRoutes from "./routes/user.routes";
+import documentRoutes from "./routes/document.routes";
 
 dotenv.config();
 
-const app = express();
+const app = express();   // ✅ CREATE APP FIRST
 
 app.use(cors());
 app.use(express.json());
+
 app.use("/auth", authRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/documents", documentRoutes);   // ✅ NOW it is correct
 
 app.get("/", async (req, res) => {
   const users = await prisma.user.findMany();
   res.json({
     message: "API is running 🚀",
     users,
-    
   });
 });
-
-// app.get("/create-user", async (req, res) => {
-//   const user = await prisma.user.create({
-//     data: {
-//       mobile: "9999999999",
-//       role: "CLIENT",
-//       name: "Test User",
-//     },
-//   });
-
-//   res.json(user);
-// });
-
 
 const PORT = process.env.PORT || 5000;
 
